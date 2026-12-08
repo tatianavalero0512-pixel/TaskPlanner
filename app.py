@@ -3,17 +3,21 @@ from flask import Flask, request, jsonify, session, render_template
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import conectar, crear_tablas
 from functools import wraps
+import os
 
 app = Flask(__name__)
 
-# Clave para proteger las sesiones
-app.secret_key = "taskplanner_clave_desarrollo_2026"
+# Clave privada para proteger las sesiones
+app.secret_key = os.environ.get("SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("Falta configurar la variable SECRET_KEY")
 
 # Crear las tablas al iniciar la aplicación
 crear_tablas()
 
 # ======================================
-# PÁGINA PRINCIPAL
+# PÃGINA PRINCIPAL
 # ======================================
 
 @app.route("/")
@@ -28,7 +32,7 @@ def requiere_sesion(funcion):
     def funcion_protegida(*args, **kwargs):
 
         if "usuario_id" not in session:
-            return jsonify({"error": "Debes iniciar sesión"}), 401
+            return jsonify({"error": "Debes iniciar sesiÃ³n"}), 401
 
         return funcion(*args, **kwargs)
 
@@ -52,9 +56,9 @@ def registrar():
         return jsonify({"error": "Todos los campos son obligatorios"}), 400
 
     if len(contrasena) < 6:
-        return jsonify({"error": "La contraseña debe tener al menos 6 caracteres"}), 400
+        return jsonify({"error": "La contraseÃ±a debe tener al menos 6 caracteres"}), 400
 
-    # Proteger la contraseña antes de guardarla
+    # Proteger la contraseÃ±a antes de guardarla
     contrasena_hash = generate_password_hash(contrasena)
 
     conexion = conectar()
@@ -71,14 +75,14 @@ def registrar():
         return jsonify({"mensaje": "Usuario registrado correctamente"}), 201
 
     except Exception:
-        return jsonify({"error": "Este correo ya está registrado o ocurrió un problema"}), 400
+        return jsonify({"error": "Este correo ya estÃ¡ registrado o ocurriÃ³ un problema"}), 400
 
     finally:
         conexion.close()
 
 
 # ======================================
-# INICIO DE SESIÓN
+# INICIO DE SESIÃ“N
 # ======================================
 
 @app.route("/api/login", methods=["POST"])
@@ -106,11 +110,11 @@ def iniciar_sesion():
         session["usuario_nombre"] = usuario["nombre"]
 
         return jsonify({
-            "mensaje": "Inicio de sesión correcto",
+            "mensaje": "Inicio de sesiÃ³n correcto",
             "nombre": usuario["nombre"]
         })
 
-    return jsonify({"error": "Correo o contraseña incorrectos"}), 401
+    return jsonify({"error": "Correo o contraseÃ±a incorrectos"}), 401
 
 # ======================================
 # CONSULTAR TAREAS
@@ -269,7 +273,7 @@ def eliminar_tarea(task_id):
 
 
 # ======================================
-# CERRAR SESIÓN
+# CERRAR SESIÃ“N
 # ======================================
 
 @app.route("/api/logout", methods=["POST"])
@@ -277,11 +281,11 @@ def cerrar_sesion():
 
     session.clear()
 
-    return jsonify({"mensaje": "Sesión cerrada correctamente"})
+    return jsonify({"mensaje": "SesiÃ³n cerrada correctamente"})
 
 
 # ======================================
-# COMPROBAR SESIÓN
+# COMPROBAR SESIÃ“N
 # ======================================
 
 @app.route("/api/session", methods=["GET"])
@@ -301,4 +305,5 @@ def comprobar_sesion():
 # ======================================
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
+
